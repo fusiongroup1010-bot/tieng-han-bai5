@@ -407,6 +407,7 @@
   }
 
   function updateTeacherUI() {
+    document.body.classList.toggle('teacher-only', state.isTeacher);
     $('#leaderboardTabBtn').classList.toggle('hidden', !state.isTeacher);
     $('#teacherUnlockBtn').classList.toggle('hidden', !state.isTeacher);
     $('#teacherUnlockBtn').textContent = state.isTeacher ? '🔓 Giáo viên (Đang mở)' : '🔒 Giáo viên';
@@ -1495,11 +1496,13 @@
   updateTeacherUI();
   updateCloudBadge(false);
   bindEvents();
-  initFlashcards();
-  updateQuizBanners();
   if (state.isTeacher) {
     setMode('leaderboard');
-  } else if (!getCurrentUser()) {
-    openUserModal();
+  } else {
+    initFlashcards();
+    updateQuizBanners();
+    if (!getCurrentUser()) {
+      openUserModal();
+    }
   }
 })();

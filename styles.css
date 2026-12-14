@@ -2047,6 +2047,28 @@ body {
   color: #059669;
 }
 
+/* Teacher-only view (?admin=1 or #admin): show ONLY the Leaderboard */
+body.teacher-only .hero-card,
+body.teacher-only .toolbar-nav,
+body.teacher-only #groupFilterBar,
+body.teacher-only #mode-flashcard,
+body.teacher-only #mode-quiz,
+body.teacher-only #mode-practice,
+body.teacher-only #mode-match,
+body.teacher-only #userModal,
+body.teacher-only #lbSwitchUserBtn {
+  display: none !important;
+}
+
+body.teacher-only .app-shell {
+  padding-top: 24px;
+  padding-bottom: 40px;
+}
+
+body.teacher-only #mode-leaderboard {
+  display: block !important;
+}
+
 /* Mobile Responsive Redesign (<= 640px) — Minimalist + Bottom Tabs + Larger Fonts */
 @media (max-width: 640px) {
   body {
