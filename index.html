@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiếng Hàn Bài 5 — Flashcard, Ngữ Pháp &amp; Luyện Tập</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Hero Header -->
+    <header class="hero-card">
+      <div class="hero-left">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          <span>한국어 Bài 5 · Thư từ (편지) · Giọng Seoul</span>
+        </div>
+        <h1>Tiếng Hàn <span class="accent">Bài 5</span></h1>
+
+        <div class="hero-stats">
+          <div class="stat-pill user-pill" id="currentUserPill" role="button" tabindex="0" title="Đổi hoặc chọn người học">
+            <span class="stat-label">👤 Người học:</span>
+            <strong id="currentUserName">Chưa chọn</strong>
+            <span class="switch-link">Đổi</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Đã thuộc</span>
+            <strong id="masteredCount">0 / 40</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Tiến độ</span>
+            <strong id="progressSummary">0 / 67</strong>
+          </div>
+          <div class="progress-wrap" aria-label="Tiến độ học tập">
+            <div class="progress-bar-bg">
+              <div id="overallProgressBar" class="progress-bar-fill" style="width: 0%"></div>
+            </div>
+            <span id="overallProgressPct" class="progress-pct">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <img src="images/cover.png" alt="Minh họa Bài 5 - Thư từ và bưu phẩm" />
+      </div>
+    </header>
+
+    <!-- Mode Tabs + Speed Control -->
+    <nav class="toolbar-nav" aria-label="Chế độ học">
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="flashcard" role="tab" aria-selected="true">
+          <span class="tab-icon">🃏</span>
+          <span>Flashcard (40)</span>
+        </button>
+        <button class="mode-tab" data-mode="quiz" role="tab" aria-selected="false">
+          <span class="tab-icon">📝</span>
+          <span>Trắc nghiệm</span>
+        </button>
+        <button class="mode-tab" data-mode="practice" role="tab" aria-selected="false">
+          <span class="tab-icon">✍️</span>
+          <span>Luyện tập</span>
+        </button>
+        <button class="mode-tab" data-mode="match" role="tab" aria-selected="false">
+          <span class="tab-icon">🧩</span>
+          <span>Ghép cặp</span>
+        </button>
+        <button id="leaderboardTabBtn" class="mode-tab hidden" data-mode="leaderboard" role="tab" aria-selected="false">
+          <span class="tab-icon">🏆</span>
+          <span>Xếp hạng</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <button id="speedToggleBtn" class="chip-btn" title="Chuyển tốc độ phát âm">
+          <span>🐢 Tốc độ:</span>
+          <strong id="speedLabel">1.0x</strong>
+        </button>
+        <button id="teacherUnlockBtn" class="chip-btn" title="Dành cho giáo viên xem bảng xếp hạng">
+          🔒 Giáo viên
+        </button>
+        <button id="resetProgressBtn" class="chip-btn danger-subtle" title="Đặt lại tiến độ học">
+          ↺ Đặt lại
+        </button>
+      </div>
+    </nav>
+
+    <!-- Group Filter Bar (used in Flashcard & Match) -->
+    <section id="groupFilterBar" class="filter-bar" aria-label="Bộ lọc nhóm từ">
+      <div class="group-pills" id="groupPills">
+        <button class="group-pill active" data-group="all">Tất cả <span class="pill-count">40</span></button>
+        <button class="group-pill" data-group="conj">Liên từ <span class="pill-count">5</span></button>
+        <button class="group-pill" data-group="letter1">Thư từ 1 <span class="pill-count">8</span></button>
+        <button class="group-pill" data-group="letter2">Bưu điện 2 <span class="pill-count">8</span></button>
+        <button class="group-pill" data-group="new1">Từ mới 1 <span class="pill-count">9</span></button>
+        <button class="group-pill" data-group="new2">Từ mới 2 <span class="pill-count">10</span></button>
+      </div>
+    </section>
+
+    <!-- MODE 1: FLASHCARD (40 từ) -->
+    <main id="mode-flashcard" class="mode-panel active">
+      <div class="fc-header">
+        <div class="fc-counter">
+          Thẻ <strong id="fcIndex">1</strong> / <strong id="fcTotal">40</strong>
+          <span id="fcGroupBadge" class="group-badge">Tất cả</span>
+        </div>
+        <div class="fc-actions-top">
+          <label class="toggle-inline">
+            <input type="checkbox" id="fcOnlyUnlearned" />
+            <span>Chỉ ôn từ chưa thuộc</span>
+          </label>
+          <label class="toggle-inline">
+            <input type="checkbox" id="fcAutoAudio" checked />
+            <span>Tự phát âm</span>
+          </label>
+          <button id="fcShuffleBtn" class="chip-btn">🔀 Trộn thẻ</button>
+        </div>
+      </div>
+
+      <div id="fcStage" class="fc-stage">
+        <div id="flashcard" class="flashcard" tabindex="0" role="button" aria-label="Lật thẻ flashcard">
+          <div class="fc-face fc-front">
+            <div class="fc-top-row">
+              <span id="fcFrontGroup" class="group-badge">Liên từ</span>
+              <button id="fcFavBtn" class="icon-btn" title="Đánh dấu yêu thích" type="button">☆</button>
+            </div>
+            <div class="fc-img-wrap">
+              <img id="fcImage" src="images/c1.png" alt="" />
+            </div>
+            <div class="fc-word-ko" id="fcWordKo">그리고</div>
+            <div class="fc-audio-row">
+              <button id="fcPlayWordBtn" class="audio-pill" type="button">🔊 Nghe từ (A)</button>
+            </div>
+            <div class="fc-hint">Nhấn thẻ hoặc phím <kbd>Space</kbd> để lật xem nghĩa</div>
+          </div>
+
+          <div class="fc-face fc-back">
+            <div class="fc-top-row">
+              <span class="group-badge">Nghĩa &amp; Ví dụ</span>
+              <span id="fcMasteredBadge" class="mastered-tag hidden">✓ Đã thuộc</span>
+            </div>
+            <div class="fc-word-ko small" id="fcBackKo">그리고</div>
+            <div class="fc-word-vi" id="fcWordVi">Và, rồi (bổ sung thông tin)</div>
+            <div class="fc-example-box">
+              <p class="ex-ko" id="fcExKo">편지를 썼어요. 그리고 우표를 붙였어요.</p>
+              <p class="ex-vi" id="fcExVi">Tôi đã viết thư. Rồi dán tem.</p>
+              <button id="fcPlayExBtn" class="audio-pill secondary" type="button">🔊 Nghe câu ví dụ (S)</button>
+            </div>
+            <div class="fc-hint">Nhấn thẻ để lật lại</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="fcEmpty" class="empty-state hidden">
+        <img src="images/d3.png" alt="Hoàn thành tất cả thẻ" />
+        <h3>Tuyệt vời! Bạn đã thuộc hết nhóm này 🎉</h3>
+        <p>Tắt bộ lọc "Chỉ ôn từ chưa thuộc" hoặc chọn nhóm khác để tiếp tục.</p>
+      </div>
+
+      <div id="fcControls" class="fc-controls">
+        <button id="fcPrevBtn" class="nav-circle-btn" title="Thẻ trước (←)">←</button>
+        <button id="fcNeedReviewBtn" class="btn-soft-warn">Chưa thuộc (1)</button>
+        <button id="fcLearnedBtn" class="btn-soft-success">✓ Đã thuộc (2)</button>
+        <button id="fcNextBtn" class="nav-circle-btn" title="Thẻ sau (→)">→</button>
+      </div>
+    </main>
+
+    <!-- MODE 2: QUIZ (TỪ VỰNG + NGỮ PHÁP + NGHE) -->
+    <section id="mode-quiz" class="mode-panel">
+      <!-- Resume & Last Result Banner -->
+      <div id="quizResumeBanner" class="resume-banner hidden">
+        <div class="resume-info">
+          <span class="group-badge">⏸️ Đang làm dở</span>
+          <div id="quizResumeText" class="resume-text"></div>
+        </div>
+        <div class="resume-actions">
+          <button id="resumeQuizBtn" class="btn-primary-sm">▶ Tiếp tục làm bài</button>
+          <button id="discardResumeBtn" class="chip-btn">Bỏ bài cũ</button>
+        </div>
+      </div>
+
+      <div id="quizLastResultBox" class="last-result-banner hidden"></div>
+
+      <div id="quizSetup" class="quiz-setup-card">
+        <div class="quiz-setup-art">
+          <img src="images/d4.png" alt="Trắc nghiệm Từ vựng và Ngữ pháp" />
+        </div>
+        <div class="quiz-setup-body">
+          <h2>Trắc Nghiệm Từ Vựng &amp; Ngữ Pháp</h2>
+          <p>Luyện tập từ vựng Bài 5 cùng ngữ pháp trọng tâm: <code>-지 못하다</code>, <code>-(으)면</code>, định từ <code>-(으)ㄹ</code> và luyện nghe.</p>
+
+          <div class="setup-row">
+            <label>Chủ đề câu hỏi:</label>
+            <div class="segmented" id="quizTypeSeg">
+              <button class="seg-btn active" data-qtype="mixed">📚 Tổng hợp (Từ vựng + Ngữ pháp + Nghe)</button>
+              <button class="seg-btn" data-qtype="vocab">🔤 Chỉ Từ vựng</button>
+              <button class="seg-btn" data-qtype="grammar">📐 Chỉ Ngữ pháp</button>
+              <button class="seg-btn" data-qtype="listen-vi">🎧 Chỉ Nghe tiếng Hàn → Chọn nghĩa</button>
+            </div>
+          </div>
+
+          <div class="setup-row">
+            <label>Số câu hỏi:</label>
+            <div class="segmented" id="quizLenSeg">
+              <button class="seg-btn" data-qlen="10">10 câu</button>
+              <button class="seg-btn active" data-qlen="15">15 câu</button>
+              <button class="seg-btn" data-qlen="20">20 câu</button>
+              <button class="seg-btn" data-qlen="all">Tất cả</button>
+            </div>
+          </div>
+
+          <button id="startQuizBtn" class="btn-primary-lg">Bắt đầu làm bài →</button>
+        </div>
+      </div>
+
+      <div id="quizPlay" class="quiz-play-card hidden">
+        <div class="quiz-top">
+          <div class="quiz-top-left">
+            <span id="quizProgressText">Câu 1 / 10</span>
+            <span id="quizCatBadge" class="group-badge">Từ vựng</span>
+          </div>
+          <span class="quiz-score-pill">Điểm: <strong id="quizScoreLive">0</strong></span>
+        </div>
+        <div class="progress-bar-bg slim">
+          <div id="quizProgressBar" class="progress-bar-fill" style="width: 10%"></div>
+        </div>
+
+        <div id="quizPromptArea" class="quiz-prompt"></div>
+        <div id="quizOptions" class="quiz-options"></div>
+
+        <div id="quizFeedback" class="quiz-feedback hidden">
+          <div id="quizFeedbackText" class="feedback-detail"></div>
+          <button id="quizNextBtn" class="btn-primary-sm">Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <div id="quizResult" class="quiz-result-card hidden">
+        <img src="images/d5.png" alt="Kết quả bài kiểm tra" class="result-art" />
+        <h2 id="quizResultTitle">Hoàn thành!</h2>
+        <div class="result-score-big" id="quizResultScore">8 / 10</div>
+        <p id="quizResultMsg" class="result-msg"></p>
+        <div id="quizMistakesWrap" class="mistakes-wrap hidden">
+          <h4>Các câu cần xem lại:</h4>
+          <div id="quizMistakesList" class="mistakes-list"></div>
+        </div>
+        <div class="result-actions">
+          <button id="quizRetryBtn" class="btn-primary-lg">Làm lại bài khác</button>
+          <button id="quizBackSetupBtn" class="chip-btn">Đổi cài đặt</button>
+        </div>
+
+        <div id="quizResultLeaderboard" class="result-leaderboard-wrap">
+          <h3>🏆 Bảng Xếp Hạng (Tối đa 8 người)</h3>
+          <div id="quizResultLeaderboardBody"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: PRACTICE (ĐÚNG/SAI, ĐIỀN TỪ, DỊCH HÀN-VIỆT, ĐỌC HIỂU) -->
+    <section id="mode-practice" class="mode-panel">
+      <div class="practice-subtabs" role="tablist" aria-label="Dạng bài luyện tập">
+        <button class="subtab-btn active" data-ptype="tf">✅ Đúng / Sai</button>
+        <button class="subtab-btn" data-ptype="fill">🔤 Điền vào chỗ trống</button>
+        <button class="subtab-btn" data-ptype="translate">🇻🇳 Dịch Hàn – Việt</button>
+        <button class="subtab-btn" data-ptype="reading">📖 Đọc đoạn văn</button>
+      </div>
+
+      <!-- 3A: Đúng / Sai -->
+      <div id="practice-tf" class="practice-card">
+        <div class="practice-top">
+          <span class="group-badge">Đúng / Sai (Ngữ pháp &amp; Từ vựng)</span>
+          <span id="tfProgress">Câu 1 / 8</span>
+        </div>
+        <p class="practice-guide">Đọc câu tiếng Hàn dưới đây và chọn xem câu này viết <strong>Đúng</strong> hay <strong>Sai</strong> quy tắc.</p>
+        <div id="tfStatement" class="statement-box"></div>
+        <div class="tf-actions">
+          <button id="tfBtnTrue" class="tf-btn true-btn">⭕ Đúng</button>
+          <button id="tfBtnFalse" class="tf-btn false-btn">❌ Sai</button>
+        </div>
+        <div id="tfFeedback" class="quiz-feedback hidden">
+          <div id="tfFeedbackText" class="feedback-detail"></div>
+          <button id="tfNextBtn" class="btn-primary-sm">Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- 3B: Điền từ vào chỗ trống (A, B, C, D) -->
+      <div id="practice-fill" class="practice-card hidden">
+        <div class="practice-top">
+          <span id="fillContext" class="group-badge">Điền từ vào chỗ trống</span>
+          <span id="fillProgress">Câu 1 / 8</span>
+        </div>
+        <div id="fillPrompt" class="fill-prompt-box"></div>
+        <div class="fill-hint-row">
+          <span class="hint-chip">💡 Gợi ý: <span id="fillHintText"></span></span>
+        </div>
+        <div id="fillOptions" class="quiz-options"></div>
+        <div id="fillFeedback" class="quiz-feedback hidden">
+          <div id="fillFeedbackText" class="feedback-detail"></div>
+          <button id="fillNextBtn" class="btn-primary-sm">Câu tiếp theo →</button>
+        </div>
+      </div>
+
+      <!-- 3C: Dịch Hàn - Việt (Hover để xem gợi ý + ghép từ tiếng Việt) -->
+      <div id="practice-translate" class="practice-card hidden">
+        <div class="practice-top">
+          <span class="group-badge">Dịch Hàn → Việt</span>
+          <span id="trProgress">Câu 1 / 8</span>
+        </div>
+        <p class="practice-guide">
+          💡 <strong>Mẹo:</strong> Di chuột (hoặc chạm) vào từng cụm từ tiếng Hàn để xem gợi ý, sau đó chọn các cụm từ tiếng Việt bên dưới để ghép thành câu dịch đúng.
+        </p>
+
+        <div id="trSentenceBox" class="tr-sentence-box"></div>
+
+        <div class="tr-builder-label">Câu dịch của bạn (nhấn vào mảnh đã chọn để bỏ):</div>
+        <div id="trAnswerTray" class="tr-answer-tray"></div>
+
+        <div class="tr-builder-label">Chọn các từ tiếng Việt để ghép:</div>
+        <div id="trWordBank" class="tr-word-bank"></div>
+
+        <div class="tr-actions">
+          <button id="trCheckBtn" class="btn-primary-sm">Kiểm tra đáp án</button>
+          <button id="trClearBtn" class="chip-btn">↺ Xóa hết</button>
+          <button id="trNextBtn" class="chip-btn">Câu tiếp theo →</button>
+        </div>
+
+        <div id="trFeedback" class="quiz-feedback hidden">
+          <div id="trFeedbackText" class="feedback-detail"></div>
+        </div>
+      </div>
+
+      <!-- 3D: Đọc đoạn văn -->
+      <div id="practice-reading" class="practice-card hidden">
+        <div class="practice-top">
+          <span id="rdTitle" class="group-badge">Đọc đoạn văn</span>
+          <div class="rd-switcher">
+            <button class="chip-btn active" data-rdidx="0">Đoạn 1</button>
+            <button class="chip-btn" data-rdidx="1">Đoạn 2</button>
+          </div>
+        </div>
+        <div id="rdPassage" class="reading-passage"></div>
+        <div id="rdQuestions" class="reading-questions"></div>
+      </div>
+    </section>
+
+    <!-- MODE 4: MATCHING GAME -->
+    <section id="mode-match" class="mode-panel">
+      <div class="match-header">
+        <div class="match-title-wrap">
+          <img src="images/fun.png" alt="Chơi ghép cặp" class="match-fun-thumb" />
+          <div>
+            <h2>Ghép Cặp Thần Tốc</h2>
+            <p>Chọn 1 thẻ tiếng Hàn (tự động phát âm) và 1 thẻ nghĩa tiếng Việt tương ứng.</p>
+          </div>
+        </div>
+        <div class="match-stats">
+          <div class="stat-pill">
+            <span class="stat-label">Lượt thử</span>
+            <strong id="matchMoves">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">Thời gian</span>
+            <strong id="matchTimer">00:00</strong>
+          </div>
+          <button id="matchRestartBtn" class="btn-primary-sm">↻ Ván mới</button>
+        </div>
+      </div>
+
+      <div id="matchBoard" class="match-board"></div>
+
+      <div id="matchWinBanner" class="match-win hidden">
+        <h3>🎉 Xuất sắc! Bạn đã ghép đúng cả 6 cặp!</h3>
+        <p id="matchWinSummary"></p>
+        <button id="matchPlayAgainBtn" class="btn-primary-lg">Chơi ván mới</button>
+      </div>
+    </section>
+
+    <!-- MODE 5: LEADERBOARD (8 NGƯỜI THAM GIA) -->
+    <section id="mode-leaderboard" class="mode-panel">
+      <div class="lb-card">
+        <div class="lb-header">
+          <div>
+            <h2>🏆 Bảng Xếp Hạng Lớp Học</h2>
+          </div>
+          <button id="lbSwitchUserBtn" class="chip-btn">👤 Đổi / Thêm người học</button>
+        </div>
+        <div id="leaderboardBody" class="lb-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- User Selection / Registration Modal (Max 8 participants) -->
+  <div id="userModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal-card user-modal-card">
+      <button id="userModalCloseBtn" class="modal-close" aria-label="Đóng">✕</button>
+      <h2 id="userModalTitle" style="margin:0 0 6px;">👤 Chọn hoặc Nhập Tên Người Học</h2>
+      <p class="user-modal-sub">
+        Hệ thống lưu tiến độ học, bài làm dở và bảng xếp hạng cho tối đa <strong>8 người tham gia</strong> (<span id="userSlotCount">0</span>/8).
+      </p>
+
+      <form id="userForm" class="user-form">
+        <input id="userNameInput" type="text" maxlength="28" placeholder="Nhập tên của bạn (vd: Minh Anh)..." autocomplete="off" />
+        <button type="submit" class="btn-primary-sm">Vào học →</button>
+      </form>
+
+      <div id="savedUsersWrap" class="saved-users-wrap">
+        <div class="saved-users-label">Danh sách người đã tham gia:</div>
+        <div id="savedUsersList" class="saved-users-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="exercises.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
