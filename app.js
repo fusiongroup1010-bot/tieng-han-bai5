@@ -15,7 +15,7 @@
   const MAX_USERS = 8;
   const TEACHER_PIN = '1234';
   // Dán URL Firebase Realtime Database vào đây (ví dụ: 'https://tieng-han-bai5-default-rtdb.asia-southeast1.firebasedatabase.app')
-  const FIREBASE_DB_URL = '';
+  const FIREBASE_DB_URL = 'https://tieng-han-bai5-default-rtdb.asia-southeast1.firebasedatabase.app';
 
   const TOTAL_PROGRESS_ITEMS =
     VOCAB.length +
