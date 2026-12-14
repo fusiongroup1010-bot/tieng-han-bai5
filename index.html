@@ -81,7 +81,7 @@
           <span>🐢 Tốc độ:</span>
           <strong id="speedLabel">1.0x</strong>
         </button>
-        <button id="teacherUnlockBtn" class="chip-btn" title="Dành cho giáo viên xem bảng xếp hạng">
+        <button id="teacherUnlockBtn" class="chip-btn hidden" title="Dành cho giáo viên xem bảng xếp hạng">
           🔒 Giáo viên
         </button>
         <button id="resetProgressBtn" class="chip-btn danger-subtle" title="Đặt lại tiến độ học">
@@ -263,19 +263,18 @@
     <!-- MODE 3: PRACTICE (ĐÚNG/SAI, ĐIỀN TỪ, DỊCH HÀN-VIỆT, ĐỌC HIỂU) -->
     <section id="mode-practice" class="mode-panel">
       <div class="practice-subtabs" role="tablist" aria-label="Dạng bài luyện tập">
-        <button class="subtab-btn active" data-ptype="tf">✅ Đúng / Sai</button>
-        <button class="subtab-btn" data-ptype="fill">🔤 Điền vào chỗ trống</button>
-        <button class="subtab-btn" data-ptype="translate">🇻🇳 Dịch Hàn – Việt</button>
-        <button class="subtab-btn" data-ptype="reading">📖 Đọc đoạn văn</button>
+        <button class="subtab-btn active" data-ptype="tf">✅ Đúng/Sai</button>
+        <button class="subtab-btn" data-ptype="fill">🔤 Điền từ</button>
+        <button class="subtab-btn" data-ptype="translate">🇻🇳 Dịch</button>
+        <button class="subtab-btn" data-ptype="reading">📖 Đọc hiểu</button>
       </div>
 
       <!-- 3A: Đúng / Sai -->
       <div id="practice-tf" class="practice-card">
         <div class="practice-top">
-          <span class="group-badge">Đúng / Sai (Ngữ pháp &amp; Từ vựng)</span>
+          <span class="group-badge">Đúng / Sai</span>
           <span id="tfProgress">Câu 1 / 8</span>
         </div>
-        <p class="practice-guide">Đọc câu tiếng Hàn dưới đây và chọn xem câu này viết <strong>Đúng</strong> hay <strong>Sai</strong> quy tắc.</p>
         <div id="tfStatement" class="statement-box"></div>
         <div class="tf-actions">
           <button id="tfBtnTrue" class="tf-btn true-btn">⭕ Đúng</button>
@@ -310,9 +309,7 @@
           <span class="group-badge">Dịch Hàn → Việt</span>
           <span id="trProgress">Câu 1 / 8</span>
         </div>
-        <p class="practice-guide">
-          💡 <strong>Mẹo:</strong> Di chuột (hoặc chạm) vào từng cụm từ tiếng Hàn để xem gợi ý, sau đó chọn các cụm từ tiếng Việt bên dưới để ghép thành câu dịch đúng.
-        </p>
+        <p class="practice-guide">💡 Chạm cụm từ tiếng Hàn để xem gợi ý.</p>
 
         <div id="trSentenceBox" class="tr-sentence-box"></div>
 

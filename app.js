@@ -319,6 +319,7 @@
 
   function updateTeacherUI() {
     $('#leaderboardTabBtn').classList.toggle('hidden', !state.isTeacher);
+    $('#teacherUnlockBtn').classList.toggle('hidden', !state.isTeacher);
     $('#teacherUnlockBtn').textContent = state.isTeacher ? '🔓 Giáo viên (Đang mở)' : '🔒 Giáo viên';
     if (!state.isTeacher && state.mode === 'leaderboard') {
       setMode('flashcard');
