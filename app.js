@@ -198,7 +198,6 @@
   }
 
   function openUserModal() {
-    renderSavedUsersList();
     $('#userNameInput').value = '';
     $('#userModal').classList.remove('hidden');
     setTimeout(() => $('#userNameInput').focus(), 50);

@@ -393,24 +393,14 @@
     </section>
   </div>
 
-  <!-- User Selection / Registration Modal (Max 8 participants) -->
-  <div id="userModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+  <!-- User Registration Modal -->
+  <div id="userModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Nhập tên người học">
     <div class="modal-card user-modal-card">
       <button id="userModalCloseBtn" class="modal-close" aria-label="Đóng">✕</button>
-      <h2 id="userModalTitle" style="margin:0 0 6px;">👤 Chọn hoặc Nhập Tên Người Học</h2>
-      <p class="user-modal-sub">
-        Hệ thống lưu tiến độ học, bài làm dở và bảng xếp hạng cho tối đa <strong>8 người tham gia</strong> (<span id="userSlotCount">0</span>/8).
-      </p>
-
-      <form id="userForm" class="user-form">
-        <input id="userNameInput" type="text" maxlength="28" placeholder="Nhập tên của bạn (vd: Minh Anh)..." autocomplete="off" />
+      <form id="userForm" class="user-form" style="margin-bottom:0; padding-top:10px;">
+        <input id="userNameInput" type="text" maxlength="28" placeholder="Nhập tên của bạn..." autocomplete="off" />
         <button type="submit" class="btn-primary-sm">Vào học →</button>
       </form>
-
-      <div id="savedUsersWrap" class="saved-users-wrap">
-        <div class="saved-users-label">Danh sách người đã tham gia:</div>
-        <div id="savedUsersList" class="saved-users-list"></div>
-      </div>
     </div>
   </div>
 
