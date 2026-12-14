@@ -14,6 +14,9 @@
   const DB_KEY = 'bai5_users_db_v1';
   const MAX_USERS = 8;
   const TEACHER_PIN = '1234';
+  // Dán URL Firebase Realtime Database vào đây (ví dụ: 'https://tieng-han-bai5-default-rtdb.asia-southeast1.firebasedatabase.app')
+  const FIREBASE_DB_URL = '';
+
   const TOTAL_PROGRESS_ITEMS =
     VOCAB.length +
     EX.trueFalse.length +
@@ -28,11 +31,96 @@
     users: {},
   };
 
+  function isTeacherFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    return (
+      params.get('admin') === '1' ||
+      params.get('role') === 'teacher' ||
+      window.location.hash.toLowerCase().includes('admin')
+    );
+  }
+
+  function getCloudBaseUrl() {
+    return FIREBASE_DB_URL.trim().replace(/\/+$/, '');
+  }
+
+  function normalizeUserKey(name) {
+    return name
+      .trim()
+      .toLowerCase()
+      .replace(/[.#$\[\]/]/g, '_');
+  }
+
+  async function syncUserToCloud(user) {
+    const base = getCloudBaseUrl();
+    if (!base || !user || !user.name) return;
+    try {
+      const key = normalizeUserKey(user.name);
+      await fetch(`${base}/users/${encodeURIComponent(key)}.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(user),
+      });
+    } catch {
+      // ignore offline errors; localStorage remains source of truth locally
+    }
+  }
+
+  async function fetchCloudUsers() {
+    const base = getCloudBaseUrl();
+    if (!base) return false;
+    try {
+      const res = await fetch(`${base}/users.json`, { cache: 'no-store' });
+      if (!res.ok) return false;
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        const merged = { ...db.users };
+        Object.values(data).forEach((remote) => {
+          if (!remote || !remote.name) return;
+          const localKey = findUserKeyByName(remote.name) || remote.name;
+          const local = merged[localKey];
+          if (!local || (remote.updatedAt || 0) >= (local.updatedAt || 0)) {
+            merged[localKey] = remote;
+          }
+        });
+        db.users = merged;
+        persistDB();
+        updateCloudBadge(true);
+        return true;
+      }
+      updateCloudBadge(true);
+      return true;
+    } catch {
+      updateCloudBadge(false, 'Không kết nối được máy chủ trực tuyến');
+      return false;
+    }
+  }
+
+  function updateCloudBadge(isOnline, customText = '') {
+    const el = $('#cloudStatusBadge');
+    if (!el) return;
+    const base = getCloudBaseUrl();
+    if (!base) {
+      el.textContent = '💾 Chưa kết nối đồng bộ trực tuyến (đang lưu cục bộ trên máy này)';
+      el.classList.remove('online');
+      return;
+    }
+    if (customText) {
+      el.textContent = `⚠️ ${customText}`;
+      el.classList.remove('online');
+      return;
+    }
+    if (isOnline) {
+      el.textContent = '🟢 Đã đồng bộ bảng xếp hạng trực tuyến';
+      el.classList.add('online');
+    }
+  }
+
   const state = {
     mode: 'flashcard',
     group: 'all',
     speed: 1.0,
-    isTeacher: new URLSearchParams(window.location.search).get('admin') === '1',
+    isTeacher: isTeacherFromUrl(),
     learned: new Set(),
     favs: new Set(),
     practiceDone: new Set(),
@@ -147,6 +235,7 @@
     };
     user.updatedAt = Date.now();
     persistDB();
+    syncUserToCloud(user);
   }
 
   function markPracticeDone(key) {
@@ -365,7 +454,10 @@
     if (mode === 'quiz') updateQuizBanners();
     if (mode === 'practice') renderPractice();
     if (mode === 'match' && state.matchTiles.length === 0) startMatchGame();
-    if (mode === 'leaderboard') renderLeaderboard($('#leaderboardBody'));
+    if (mode === 'leaderboard') {
+      renderLeaderboard($('#leaderboardBody'));
+      fetchCloudUsers().then(() => renderLeaderboard($('#leaderboardBody')));
+    }
   }
 
   function setGroup(group) {
@@ -490,14 +582,18 @@
       quizMistakes: state.quizMistakes,
       startedAt: state.quizStartedAt || Date.now(),
     };
+    user.updatedAt = Date.now();
     persistDB();
+    syncUserToCloud(user);
   }
 
   function clearQuizSession() {
     const user = getCurrentUser();
     if (!user) return;
     user.quizSession = null;
+    user.updatedAt = Date.now();
     persistDB();
+    syncUserToCloud(user);
   }
 
   function updateQuizBanners() {
@@ -711,7 +807,11 @@
       if (isBetter) {
         user.bestResult = resultObj;
       }
+      user.updatedAt = Date.now();
       persistDB();
+      syncUserToCloud(user).then(() => fetchCloudUsers()).then(() => {
+        renderLeaderboard($('#quizResultLeaderboardBody'));
+      });
     }
 
     $('#quizResultScore').textContent = `${score} / ${total} (${pct}%)`;
@@ -1289,6 +1389,16 @@
       }
     });
     $('#lbSwitchUserBtn').addEventListener('click', openUserModal);
+    const lbRefreshBtn = $('#lbRefreshBtn');
+    if (lbRefreshBtn) {
+      lbRefreshBtn.addEventListener('click', async () => {
+        lbRefreshBtn.textContent = '⏳ Đang tải...';
+        await fetchCloudUsers();
+        renderLeaderboard($('#leaderboardBody'));
+        lbRefreshBtn.textContent = '🔄 Làm mới';
+        showToast(getCloudBaseUrl() ? 'Đã làm mới bảng xếp hạng trực tuyến!' : 'Chưa kết nối Firebase trực tuyến.');
+      });
+    }
     $('#teacherUnlockBtn').addEventListener('click', () => {
       if (state.isTeacher) {
         state.isTeacher = false;
@@ -1383,10 +1493,13 @@
   loadDB();
   updateHeaderStats();
   updateTeacherUI();
+  updateCloudBadge(false);
   bindEvents();
   initFlashcards();
   updateQuizBanners();
-  if (!getCurrentUser()) {
+  if (state.isTeacher) {
+    setMode('leaderboard');
+  } else if (!getCurrentUser()) {
     openUserModal();
   }
 })();

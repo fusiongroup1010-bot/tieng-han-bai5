@@ -382,8 +382,12 @@
         <div class="lb-header">
           <div>
             <h2>🏆 Bảng Xếp Hạng Lớp Học</h2>
+            <div id="cloudStatusBadge" class="cloud-status">💾 Dữ liệu cục bộ (chưa kết nối đồng bộ trực tuyến)</div>
           </div>
-          <button id="lbSwitchUserBtn" class="chip-btn">👤 Đổi / Thêm người học</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button id="lbRefreshBtn" class="chip-btn">🔄 Làm mới</button>
+            <button id="lbSwitchUserBtn" class="chip-btn">👤 Đổi / Thêm người học</button>
+          </div>
         </div>
         <div id="leaderboardBody" class="lb-list"></div>
       </div>
